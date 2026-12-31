@@ -5,633 +5,311 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090912">
-<title>ABSURD SHOW 2 | ALPHA 0.0.1</title>
-
+<title>ABSURD SHOW 2 | ALPHA 0.0.2</title>
 <style>
 :root{
- --bg:#090912;
- --panel:#131322;
- --panel2:#1b1b30;
- --text:#f5f3ff;
- --muted:#9694b2;
- --accent:#a855f7;
- --accent2:#00e5ff;
- --pink:#ff4fa3;
- --border:#34304c;
- --success:#50e3a4;
- --danger:#ff5575;
- --shadow:0 12px 40px #0008;
+--bg:#090912;--panel:#131322;--panel2:#1b1b30;
+--text:#f5f3ff;--muted:#9694b2;--accent:#a855f7;
+--accent2:#00e5ff;--pink:#ff4fa3;--border:#34304c;
+--success:#50e3a4;--danger:#ff5575;
+--shadow:0 12px 40px #0008
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
- margin:0;
- background:
- radial-gradient(circle at 80% 0%,#30114b55,transparent 35%),
- radial-gradient(circle at 0% 50%,#092b4055,transparent 35%),
- var(--bg);
- color:var(--text);
- font-family:Arial,Helvetica,sans-serif;
- min-height:100vh;
+margin:0;background:
+radial-gradient(circle at 80% 0%,#30114b55,transparent 35%),
+radial-gradient(circle at 0% 50%,#092b4055,transparent 35%),var(--bg);
+color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh
 }
-button,input{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
-a{color:inherit;text-decoration:none}
 .topbar{
- height:68px;
- position:sticky;
- top:0;
- z-index:20;
- display:flex;
- align-items:center;
- justify-content:space-between;
- padding:0 24px;
- background:#090912eF;
- backdrop-filter:blur(18px);
- border-bottom:1px solid var(--border);
+height:68px;position:sticky;top:0;z-index:20;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 24px;background:#090912ef;
+backdrop-filter:blur(18px);border-bottom:1px solid var(--border)
 }
-.logo{
- font-size:19px;
- font-weight:1000;
- letter-spacing:2px;
-}
+.logo{font-size:19px;font-weight:1000;letter-spacing:2px}
 .logo span{color:var(--accent2)}
-.version{
- color:var(--muted);
- font-size:11px;
- margin-top:4px;
-}
+.version{color:var(--muted);font-size:11px;margin-top:4px}
 .top-actions{display:flex;gap:9px}
 .small-btn,.action-btn,.nav-btn{
- border:1px solid var(--border);
- background:var(--panel2);
- color:var(--text);
- border-radius:10px;
- padding:10px 13px;
- transition:.2s;
+border:1px solid var(--border);background:var(--panel2);
+color:var(--text);border-radius:10px;padding:10px 13px;transition:.2s
 }
-.small-btn:hover,.action-btn:hover,.nav-btn:hover{
- border-color:var(--accent2);
- transform:translateY(-2px);
-}
-.layout{
- display:grid;
- grid-template-columns:225px 1fr;
- max-width:1500px;
- margin:auto;
-}
+button:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.layout{display:grid;grid-template-columns:225px 1fr;max-width:1500px;margin:auto}
 .sidebar{
- position:sticky;
- top:68px;
- height:calc(100vh - 68px);
- overflow:auto;
- padding:20px 13px;
- border-right:1px solid var(--border);
- background:#0b0b16aa;
+position:sticky;top:68px;height:calc(100vh - 68px);
+overflow:auto;padding:20px 13px;border-right:1px solid var(--border);
+background:#0b0b16aa
 }
-.nav-title{
- color:var(--muted);
- font-size:10px;
- font-weight:bold;
- letter-spacing:2px;
- padding:15px 10px 8px;
-}
+.nav-title{color:var(--muted);font-size:10px;font-weight:bold;letter-spacing:2px;padding:15px 10px 8px}
 .nav-btn{
- display:flex;
- width:100%;
- gap:12px;
- align-items:center;
- text-align:left;
- margin:4px 0;
- border-color:transparent;
- background:transparent;
- padding:12px;
+display:flex;width:100%;gap:12px;align-items:center;text-align:left;
+margin:4px 0;border-color:transparent;background:transparent;padding:12px
 }
-.nav-btn.active{
- background:linear-gradient(100deg,#a855f733,#00e5ff11);
- border-color:#a855f755;
- color:white;
-}
+.nav-btn.active{background:linear-gradient(100deg,#a855f733,#00e5ff11);border-color:#a855f755}
 .nav-icon{font-size:18px;width:24px}
 .sidebar-footer{
- margin-top:25px;
- padding:13px;
- border:1px solid var(--border);
- border-radius:13px;
- color:var(--muted);
- font-size:11px;
- line-height:1.6;
+margin-top:25px;padding:13px;border:1px solid var(--border);
+border-radius:13px;color:var(--muted);font-size:11px;line-height:1.6
 }
 main{padding:28px;min-width:0}
 .section{display:none;animation:appear .3s ease}
 .section.active{display:block}
-@keyframes appear{
- from{opacity:0;transform:translateY(8px)}
- to{opacity:1;transform:translateY(0)}
-}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .hero{
- position:relative;
- overflow:hidden;
- padding:35px;
- border:1px solid #a855f766;
- border-radius:22px;
- background:
- radial-gradient(circle at 90% 20%,#a855f755,transparent 35%),
- linear-gradient(135deg,#201239,#111124 65%);
- box-shadow:var(--shadow);
+position:relative;overflow:hidden;padding:35px;border:1px solid #a855f766;
+border-radius:22px;background:
+radial-gradient(circle at 90% 20%,#a855f755,transparent 35%),
+linear-gradient(135deg,#201239,#111124 65%);box-shadow:var(--shadow)
 }
-.hero:after{
- content:"✦";
- position:absolute;
- right:35px;
- bottom:-60px;
- font-size:190px;
- color:#ffffff09;
-}
-.eyebrow{
- color:var(--accent2);
- font-size:11px;
- font-weight:bold;
- letter-spacing:3px;
-}
-.hero h1{
- font-size:clamp(30px,5vw,55px);
- margin:15px 0 10px;
- letter-spacing:-2px;
-}
-.gradient{
- background:linear-gradient(90deg,#c084fc,#22d3ee,#ff75b7);
- -webkit-background-clip:text;
- color:transparent;
-}
-.hero p{
- color:#c4bfdc;
- line-height:1.7;
- max-width:650px;
-}
+.hero:after{content:"✦";position:absolute;right:35px;bottom:-60px;font-size:190px;color:#ffffff09}
+.eyebrow{color:var(--accent2);font-size:11px;font-weight:bold;letter-spacing:3px}
+.hero h1{font-size:clamp(30px,5vw,55px);margin:15px 0 10px;letter-spacing:-2px}
+.gradient{background:linear-gradient(90deg,#c084fc,#22d3ee,#ff75b7);-webkit-background-clip:text;color:transparent}
+.hero p{color:#c4bfdc;line-height:1.7;max-width:650px}
 .hero-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.primary{
- background:linear-gradient(100deg,#9333ea,#6d28d9);
- border:0;
- color:white;
- border-radius:11px;
- padding:13px 19px;
- font-weight:bold;
+.primary,.secondary{
+border-radius:11px;padding:13px 19px;font-weight:bold;color:white
 }
-.secondary{
- background:#ffffff0c;
- border:1px solid #ffffff35;
- color:white;
- border-radius:11px;
- padding:13px 19px;
-}
-.section-heading{
- display:flex;
- justify-content:space-between;
- align-items:end;
- gap:15px;
- margin:30px 0 15px;
-}
+.primary{background:linear-gradient(100deg,#9333ea,#6d28d9);border:0}
+.secondary{background:#ffffff0c;border:1px solid #ffffff35}
+.section-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:30px 0 15px}
 .section-heading h2{margin:0;font-size:23px}
 .section-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
-.grid{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:14px;
-}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{
- background:linear-gradient(145deg,var(--panel2),var(--panel));
- border:1px solid var(--border);
- border-radius:16px;
- padding:18px;
- min-width:0;
- transition:.2s;
+background:linear-gradient(145deg,var(--panel2),var(--panel));
+border:1px solid var(--border);border-radius:16px;padding:18px;
+min-width:0;transition:.2s
 }
-.card:hover{
- border-color:#a855f788;
- transform:translateY(-3px);
-}
+.card:hover{border-color:#a855f788;transform:translateY(-3px)}
 .card-icon{font-size:27px;margin-bottom:12px}
 .card h3{font-size:15px;margin:0 0 8px}
 .card p{font-size:12px;color:var(--muted);line-height:1.6}
 .card button{margin-top:8px}
-.stat-grid{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:12px;
- margin-top:17px;
-}
-.stat{
- padding:17px;
- border-radius:14px;
- border:1px solid var(--border);
- background:var(--panel);
-}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:17px}
+.stat{padding:17px;border-radius:14px;border:1px solid var(--border);background:var(--panel)}
 .stat strong{display:block;font-size:25px;color:var(--accent2)}
 .stat span{font-size:11px;color:var(--muted)}
-.panel{
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:17px;
- padding:22px;
- margin-top:15px;
-}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:22px;margin-top:15px}
 .panel h3{margin-top:0}
 .output{
- min-height:75px;
- display:flex;
- align-items:center;
- justify-content:center;
- text-align:center;
- padding:20px;
- margin:15px 0;
- border:1px dashed #a855f777;
- border-radius:13px;
- background:#09091288;
- font-size:17px;
- line-height:1.6;
+min-height:75px;display:flex;align-items:center;justify-content:center;
+text-align:center;padding:20px;margin:15px 0;border:1px dashed #a855f777;
+border-radius:13px;background:#09091288;font-size:17px;line-height:1.6
 }
 .controls{display:flex;gap:9px;flex-wrap:wrap}
 .controls button{flex:1;min-width:120px}
-input{
- width:100%;
- background:#090912;
- color:white;
- border:1px solid var(--border);
- border-radius:10px;
- padding:12px;
- outline:none;
+input,textarea{
+width:100%;background:#090912;color:white;border:1px solid var(--border);
+border-radius:10px;padding:12px;outline:none
 }
-input:focus{border-color:var(--accent2)}
+textarea{min-height:65px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--accent2)}
 .muted{color:var(--muted);font-size:12px}
-.tag{
- display:inline-block;
- padding:5px 9px;
- border:1px solid var(--border);
- border-radius:20px;
- font-size:10px;
- color:var(--accent2);
- margin:3px;
-}
-.meter{
- height:9px;
- background:#29263b;
- border-radius:10px;
- overflow:hidden;
- margin:10px 0;
-}
-.meter div{
- height:100%;
- width:0%;
- background:linear-gradient(90deg,var(--accent),var(--accent2));
- transition:.3s;
-}
+.tag{display:inline-block;padding:5px 9px;border:1px solid var(--border);border-radius:20px;font-size:10px;color:var(--accent2);margin:3px}
+.meter{height:9px;background:#29263b;border-radius:10px;overflow:hidden;margin:10px 0}
+.meter div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.3s}
 .terminal{
- background:#05070c;
- border:1px solid #1c554c;
- color:#7affc8;
- border-radius:13px;
- padding:16px;
- min-height:220px;
- font-family:monospace;
- font-size:12px;
- line-height:1.8;
- overflow-wrap:anywhere;
+background:#05070c;border:1px solid #1c554c;color:#7affc8;
+border-radius:13px;padding:16px;min-height:220px;font-family:monospace;
+font-size:12px;line-height:1.8;overflow-wrap:anywhere;white-space:pre-wrap
 }
 .terminal-line{display:flex;gap:8px;margin-top:12px}
-.terminal-line input{
- font-family:monospace;
- color:#7affc8;
- border-color:#1c554c;
-}
-.secret{
- border:1px solid #7c3aed;
- background:linear-gradient(130deg,#241044,#111124);
-}
-.footer{
- text-align:center;
- color:var(--muted);
- padding:35px 10px 10px;
- font-size:11px;
- line-height:1.8;
-}
+.terminal-line input{font-family:monospace;color:#7affc8;border-color:#1c554c}
+.secret{border:1px solid #7c3aed;background:linear-gradient(130deg,#241044,#111124)}
+.footer{text-align:center;color:var(--muted);padding:35px 10px 10px;font-size:11px;line-height:1.8}
 .toast{
- position:fixed;
- bottom:20px;
- right:20px;
- z-index:50;
- padding:13px 18px;
- border:1px solid var(--accent2);
- border-radius:12px;
- background:#121225;
- box-shadow:var(--shadow);
- opacity:0;
- transform:translateY(20px);
- pointer-events:none;
- transition:.3s;
+position:fixed;bottom:20px;right:20px;z-index:50;padding:13px 18px;
+border:1px solid var(--accent2);border-radius:12px;background:#121225;
+box-shadow:var(--shadow);opacity:0;transform:translateY(20px);
+pointer-events:none;transition:.3s
 }
 .toast.show{opacity:1;transform:translateY(0)}
+.hidden{display:none!important}
 body.light{
- --bg:#eeeefa;
- --panel:#fff;
- --panel2:#f5f2ff;
- --text:#20172e;
- --muted:#706780;
- --border:#d8cfe8;
+--bg:#eeeefa;--panel:#fff;--panel2:#f5f2ff;
+--text:#20172e;--muted:#706780;--border:#d8cfe8
 }
 body.light .topbar{background:#eeeefadd}
 body.light .sidebar{background:#eeeefa}
-body.light .output,body.light .terminal{color:#7affc8}
-body.light input{background:#fff;color:#20172e}
+body.light .output{color:var(--text)}
+body.light input,body.light textarea{background:#fff;color:#20172e}
 @media(max-width:850px){
- .layout{grid-template-columns:1fr}
- .sidebar{
-  position:fixed;
-  z-index:30;
-  top:68px;
-  left:0;
-  width:245px;
-  transform:translateX(-105%);
-  transition:.25s;
-  background:var(--bg);
-  box-shadow:var(--shadow);
- }
- .sidebar.open{transform:translateX(0)}
- main{padding:17px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.layout{grid-template-columns:1fr}
+.sidebar{position:fixed;z-index:30;top:68px;left:0;width:245px;height:calc(100vh - 68px);transform:translateX(-105%);transition:.25s;background:var(--bg);box-shadow:var(--shadow)}
+.sidebar.open{transform:translateX(0)}
+main{padding:17px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:520px){
- .grid{grid-template-columns:1fr}
- .hero{padding:23px}
- .stat-grid{grid-template-columns:1fr}
- .topbar{padding:0 13px}
- .logo{font-size:15px}
- .top-actions .small-btn{padding:9px}
+.grid{grid-template-columns:1fr}.hero{padding:23px}
+.stat-grid{grid-template-columns:1fr}.topbar{padding:0 13px}.logo{font-size:15px}
 }
 </style>
 </head>
-
 <body>
+
 <header class="topbar">
- <div>
-  <div class="logo">ABSURD <span>SHOW 2</span></div>
-  <div class="version">ALPHA 0.0.1 · DIGITAL EXPERIENCE</div>
- </div>
- <div class="top-actions">
-  <button class="small-btn" onclick="toggleMenu()">☰</button>
-  <button class="small-btn" onclick="toggleTheme()">◐</button>
- </div>
+<div>
+<div class="logo">ABSURD <span>SHOW 2</span></div>
+<div class="version">ALPHA 0.0.2 · DIGITAL EXPERIENCE</div>
+</div>
+<div class="top-actions">
+<button class="small-btn" onclick="toggleMenu()">☰</button>
+<button class="small-btn" onclick="toggleTheme()">◐</button>
+</div>
 </header>
 
 <div class="layout">
 <aside class="sidebar" id="sidebar">
- <div class="nav-title">MAIN STAGE</div>
- <button class="nav-btn active" data-page="home" onclick="go('home',this)"><span class="nav-icon">🏠</span>Inicio</button>
- <button class="nav-btn" data-page="arcade" onclick="go('arcade',this)"><span class="nav-icon">🎮</span>Arcade</button>
- <button class="nav-btn" data-page="memes" onclick="go('memes',this)"><span class="nav-icon">😂</span>Memes</button>
- <button class="nav-btn" data-page="brain" onclick="go('brain',this)"><span class="nav-icon">🧠</span>Cerebro</button>
- <button class="nav-btn" data-page="roulette" onclick="go('roulette',this)"><span class="nav-icon">🎲</span>Ruleta</button>
-
- <div class="nav-title">EXPLORATION</div>
- <button class="nav-btn" data-page="universe" onclick="go('universe',this)"><span class="nav-icon">🌌</span>Universo</button>
- <button class="nav-btn" data-page="mystery" onclick="go('mystery',this)"><span class="nav-icon">🔐</span>Misterios</button>
- <button class="nav-btn" data-page="news" onclick="go('news',this)"><span class="nav-icon">📡</span>Noticias</button>
-
- <div class="nav-title">PERSONAL</div>
- <button class="nav-btn" data-page="memory" onclick="go('memory',this)"><span class="nav-icon">🏆</span>Logros</button>
- <button class="nav-btn" data-page="profile" onclick="go('profile',this)"><span class="nav-icon">👤</span>Perfil</button>
- <button class="nav-btn" data-page="terminal" onclick="go('terminal',this)"><span class="nav-icon">⌨️</span>Terminal</button>
- <button class="nav-btn" data-page="about" onclick="go('about',this)"><span class="nav-icon">ℹ️</span>Acerca de</button>
-
- <div class="sidebar-footer">
-  <strong>STATUS: ONLINE</strong><br>
-  Sistema funcionando.<br>
-  No se detectaron patos digitales.
- </div>
+<div class="nav-title">MAIN STAGE</div>
+<button class="nav-btn active" data-page="home" onclick="go('home',this)">🏠 Inicio</button>
+<button class="nav-btn" data-page="arcade" onclick="go('arcade',this)">🎮 Arcade</button>
+<button class="nav-btn" data-page="memes" onclick="go('memes',this)">😂 Memes</button>
+<button class="nav-btn" data-page="brain" onclick="go('brain',this)">🧠 Cerebro</button>
+<button class="nav-btn" data-page="roulette" onclick="go('roulette',this)">🎲 Ruleta</button>
+<div class="nav-title">EXPLORATION</div>
+<button class="nav-btn" data-page="universe" onclick="go('universe',this)">🌌 Universo</button>
+<button class="nav-btn" data-page="mystery" onclick="go('mystery',this)">🔐 Misterios</button>
+<button class="nav-btn" data-page="news" onclick="go('news',this)">📡 Noticias</button>
+<div class="nav-title">PERSONAL</div>
+<button class="nav-btn" data-page="memory" onclick="go('memory',this)">🏆 Logros</button>
+<button class="nav-btn" data-page="profile" onclick="go('profile',this)">👤 Perfil</button>
+<button class="nav-btn" data-page="terminal" onclick="go('terminal',this)">⌨️ Terminal</button>
+<button class="nav-btn" data-page="about" onclick="go('about',this)">ℹ️ Acerca de</button>
+<div class="sidebar-footer"><strong>STATUS: ONLINE</strong><br>Sistema funcionando.<br>Patos digitales: sospechosos.</div>
 </aside>
 
 <main>
-
 <section class="section active" id="home">
- <div class="hero">
-  <div class="eyebrow">WELCOME TO THE UNKNOWN</div>
-  <h1>EL SHOW <span class="gradient">COMIENZA.</span></h1>
-  <p>
-   Bienvenido a ABSURD SHOW 2. Un universo interactivo donde
-   los juegos, las ideas extrañas, los secretos y los acontecimientos
-   inesperados comparten el mismo escenario.
-  </p>
-  <div class="hero-buttons">
-   <button class="primary" onclick="go('arcade')">ENTRAR AL ARCADE →</button>
-   <button class="secondary" onclick="randomSurprise()">SORPRÉNDEME ✦</button>
-  </div>
- </div>
-
- <div class="stat-grid">
-  <div class="stat"><strong id="homePoints">0</strong><span>PUNTOS</span></div>
-  <div class="stat"><strong id="homeGames">0</strong><span>ACTIVIDADES</span></div>
-  <div class="stat"><strong id="homeLevel">1</strong><span>NIVEL</span></div>
- </div>
-
- <div class="section-heading">
-  <div><h2>✦ Centro de actividades</h2><p>Elige tu próximo destino.</p></div>
-  <span class="tag">LIVE SYSTEM</span>
- </div>
- <div class="grid">
-  <div class="card"><div class="card-icon">🎮</div><h3>Arcade</h3><p>Minijuegos, números, dados y pruebas.</p><button class="action-btn" onclick="go('arcade')">Jugar</button></div>
-  <div class="card"><div class="card-icon">😂</div><h3>Fábrica de memes</h3><p>Genera situaciones completamente absurdas.</p><button class="action-btn" onclick="go('memes')">Crear</button></div>
-  <div class="card"><div class="card-icon">🌌</div><h3>Dimensiones</h3><p>Descubre lugares que no deberían existir.</p><button class="action-btn" onclick="go('universe')">Explorar</button></div>
-  <div class="card"><div class="card-icon">🔐</div><h3>Archivos secretos</h3><p>Documentos extraños del sistema.</p><button class="action-btn" onclick="go('mystery')">Investigar</button></div>
-  <div class="card"><div class="card-icon">🎲</div><h3>Ruleta</h3><p>Deja que el azar decida tu destino.</p><button class="action-btn" onclick="go('roulette')">Girar</button></div>
-  <div class="card"><div class="card-icon">⌨️</div><h3>Terminal</h3><p>Comunícate con el sistema central.</p><button class="action-btn" onclick="go('terminal')">Conectar</button></div>
- </div>
- <div class="panel">
-  <h3>📢 Mensaje del sistema</h3>
-  <div class="output" id="welcomeMessage">El sistema te da la bienvenida. ¡Que comience el espectáculo!</div>
-  <button class="action-btn" onclick="randomSurprise()">Generar otro mensaje</button>
- </div>
+<div class="hero">
+<div class="eyebrow">WELCOME TO THE UNKNOWN</div>
+<h1>EL SHOW <span class="gradient">COMIENZA.</span></h1>
+<p>Bienvenido a ABSURD SHOW 2. Un universo interactivo donde los juegos, las ideas extrañas, los secretos y los acontecimientos inesperados comparten el mismo escenario.</p>
+<div class="hero-buttons">
+<button class="primary" onclick="go('arcade')">ENTRAR AL ARCADE →</button>
+<button class="secondary" onclick="randomSurprise()">SORPRÉNDEME ✦</button>
+</div>
+</div>
+<div class="stat-grid">
+<div class="stat"><strong id="homePoints">0</strong><span>PUNTOS</span></div>
+<div class="stat"><strong id="homeGames">0</strong><span>ACTIVIDADES</span></div>
+<div class="stat"><strong id="homeLevel">1</strong><span>NIVEL</span></div>
+</div>
+<div class="section-heading"><div><h2>✦ Centro de actividades</h2><p>Elige tu próximo destino.</p></div><span class="tag">LIVE SYSTEM</span></div>
+<div class="grid">
+<div class="card"><div class="card-icon">🎮</div><h3>Arcade</h3><p>Minijuegos, números, dados y pruebas.</p><button class="action-btn" onclick="go('arcade')">Jugar</button></div>
+<div class="card"><div class="card-icon">😂</div><h3>Fábrica de memes</h3><p>Genera situaciones absurdas.</p><button class="action-btn" onclick="go('memes')">Crear</button></div>
+<div class="card"><div class="card-icon">🌌</div><h3>Dimensiones</h3><p>Descubre lugares imposibles.</p><button class="action-btn" onclick="go('universe')">Explorar</button></div>
+<div class="card"><div class="card-icon">🔐</div><h3>Archivos secretos</h3><p>Documentos extraños.</p><button class="action-btn" onclick="go('mystery')">Investigar</button></div>
+<div class="card"><div class="card-icon">🎲</div><h3>Ruleta</h3><p>Deja que el azar decida.</p><button class="action-btn" onclick="go('roulette')">Girar</button></div>
+<div class="card"><div class="card-icon">⌨️</div><h3>Terminal</h3><p>Conecta con el sistema central.</p><button class="action-btn" onclick="go('terminal')">Conectar</button></div>
+</div>
+<div class="panel"><h3>📢 Mensaje del sistema</h3><div class="output" id="welcomeMessage">El sistema te da la bienvenida.</div><button class="action-btn" onclick="randomSurprise()">Generar otro mensaje</button></div>
 </section>
 
 <section class="section" id="arcade">
- <div class="eyebrow">GAMES DEPARTMENT</div>
- <h1>🎮 ARCADE</h1>
- <p class="muted">Pequeños juegos. Grandes cantidades de caos.</p>
-
- <div class="grid">
-  <div class="card">
-   <div class="card-icon">🪙</div><h3>Moneda misteriosa</h3>
-   <p>¿Cara o cruz? El universo decidirá.</p>
-   <div class="output" id="coinOutput">Esperando lanzamiento...</div>
-   <button class="action-btn" onclick="coin()">Lanzar moneda</button>
-  </div>
-  <div class="card">
-   <div class="card-icon">🎲</div><h3>Dado digital</h3>
-   <p>Un dado de seis caras.</p>
-   <div class="output" id="diceOutput">?</div>
-   <button class="action-btn" onclick="dice()">Lanzar dado</button>
-  </div>
-  <div class="card">
-   <div class="card-icon">🔢</div><h3>Adivina el número</h3>
-   <p>Encuentra el número secreto entre 1 y 20.</p>
-   <input id="guessInput" type="number" min="1" max="20" placeholder="Tu número">
-   <div class="output" id="guessOutput">Estoy pensando...</div>
-   <button class="action-btn" onclick="guess()">Intentar</button>
-   <button class="secondary" onclick="newGuess()">Nuevo número</button>
-  </div>
-  <div class="card">
-   <div class="card-icon">🧩</div><h3>Pregunta relámpago</h3>
-   <p>Responde a una pregunta inesperada.</p>
-   <div class="output" id="quickOutput">¿Preparado?</div>
-   <button class="action-btn" onclick="quickQuestion()">Nueva pregunta</button>
-  </div>
-  <div class="card">
-   <div class="card-icon">🔮</div><h3>Predicción absurda</h3>
-   <p>El futuro tiene cosas que explicar.</p>
-   <div class="output" id="futureOutput">Tu futuro está oculto...</div>
-   <button class="action-btn" onclick="future()">Consultar futuro</button>
-  </div>
-  <div class="card">
-   <div class="card-icon">⚡</div><h3>Misión aleatoria</h3>
-   <p>Recibe una misión ficticia del sistema.</p>
-   <div class="output" id="missionOutput">Sin misión asignada.</div>
-   <button class="action-btn" onclick="mission()">Asignar misión</button>
-  </div>
- </div>
+<div class="eyebrow">GAMES DEPARTMENT</div><h1>🎮 ARCADE</h1><p class="muted">Pequeños juegos. Grandes cantidades de caos.</p>
+<div class="grid">
+<div class="card"><div class="card-icon">🪙</div><h3>Moneda misteriosa</h3><p>¿Cara o cruz?</p><div class="output" id="coinOutput">Esperando lanzamiento...</div><button class="action-btn" onclick="coin()">Lanzar moneda</button></div>
+<div class="card"><div class="card-icon">🎲</div><h3>Dado digital</h3><p>Un dado de seis caras.</p><div class="output" id="diceOutput">?</div><button class="action-btn" onclick="dice()">Lanzar dado</button></div>
+<div class="card"><div class="card-icon">🔢</div><h3>Adivina el número</h3><p>Encuentra el número secreto entre 1 y 20.</p><input id="guessInput" type="number" min="1" max="20" placeholder="Tu número"><div class="output" id="guessOutput">Estoy pensando...</div><button class="action-btn" onclick="guess()">Intentar</button><button class="secondary" onclick="newGuess()">Nuevo número</button></div>
+<div class="card"><div class="card-icon">🧩</div><h3>Pregunta relámpago</h3><p>Responde a una pregunta inesperada.</p><div class="output" id="quickOutput">¿Preparado?</div><button class="action-btn" onclick="quickQuestion()">Nueva pregunta</button></div>
+<div class="card"><div class="card-icon">🔮</div><h3>Predicción absurda</h3><p>El futuro tiene cosas que explicar.</p><div class="output" id="futureOutput">Tu futuro está oculto...</div><button class="action-btn" onclick="future()">Consultar futuro</button></div>
+<div class="card"><div class="card-icon">⚡</div><h3>Misión aleatoria</h3><p>Una misión ficticia del sistema.</p><div class="output" id="missionOutput">Sin misión asignada.</div><button class="action-btn" onclick="mission()">Asignar misión</button></div>
+</div>
 </section>
 
 <section class="section" id="memes">
- <div class="eyebrow">COMEDY GENERATOR</div>
- <h1>😂 FÁBRICA DE MEMES</h1>
- <p class="muted">La lógica se ha tomado el día libre.</p>
- <div class="panel">
-  <h3>Generador de situaciones</h3>
-  <div class="output" id="memeOutput">Pulsa el botón para crear una situación.</div>
-  <div class="controls">
-   <button class="primary" onclick="meme()">GENERAR MEME</button>
-   <button class="secondary" onclick="copyOutput('memeOutput')">COPIAR TEXTO</button>
-  </div>
- </div>
- <div class="grid">
-  <div class="card"><div class="card-icon">🐸</div><h3>Modo absurdo</h3><p>Ideas que desafían las leyes de la coherencia.</p><button class="action-btn" onclick="memeMode('absurd')">Activar</button></div>
-  <div class="card"><div class="card-icon">👽</div><h3>Modo extraterrestre</h3><p>Humor procedente de otra dimensión.</p><button class="action-btn" onclick="memeMode('alien')">Activar</button></div>
-  <div class="card"><div class="card-icon">🖥️</div><h3>Modo computadora</h3><p>Errores que tienen personalidad propia.</p><button class="action-btn" onclick="memeMode('computer')">Activar</button></div>
- </div>
+<div class="eyebrow">COMEDY GENERATOR</div><h1>😂 FÁBRICA DE MEMES</h1><p class="muted">La lógica se ha tomado el día libre.</p>
+<div class="panel"><h3>Generador de situaciones</h3><div class="output" id="memeOutput">Pulsa el botón para crear una situación.</div><div class="controls"><button class="primary" onclick="meme()">GENERAR MEME</button><button class="secondary" onclick="copyOutput('memeOutput')">COPIAR TEXTO</button></div><p class="muted" id="memeModeLabel">Modo actual: absurdo</p></div>
+<div class="grid">
+<div class="card"><div class="card-icon">🐸</div><h3>Modo absurdo</h3><p>Ideas sin coherencia.</p><button class="action-btn" onclick="memeMode('absurd')">Activar</button></div>
+<div class="card"><div class="card-icon">👽</div><h3>Modo extraterrestre</h3><p>Humor de otra dimensión.</p><button class="action-btn" onclick="memeMode('alien')">Activar</button></div>
+<div class="card"><div class="card-icon">🖥️</div><h3>Modo computadora</h3><p>Errores con personalidad.</p><button class="action-btn" onclick="memeMode('computer')">Activar</button></div>
+</div>
+<div class="panel secret hidden" id="directorPanel">
+<h3>🎩 DIRECTOR CONTROL PANEL</h3>
+<p class="muted">Modo secreto activado. Personaliza los textos del generador.</p>
+<label class="muted">Textos personalizados, uno por línea (hasta 20)</label>
+<textarea id="directorTexts" placeholder="El pato ha comprado una galaxia&#10;La tostadora exige vacaciones"></textarea>
+<div class="controls"><button class="primary" onclick="saveDirectorTexts()">Guardar textos</button><button class="secondary" onclick="clearDirectorTexts()">Restaurar textos</button></div>
+<p class="muted">Estos textos se guardan en este navegador.</p>
+</div>
 </section>
 
 <section class="section" id="brain">
- <div class="eyebrow">THINKING LAB</div>
- <h1>🧠 CEREBRO</h1>
- <p class="muted">Preguntas, acertijos y decisiones sospechosamente difíciles.</p>
- <div class="panel">
-  <h3>Pregunta del día</h3>
-  <div class="output" id="brainOutput">¿Qué pasaría si los peces descubrieran Internet?</div>
-  <button class="primary" onclick="brainQuestion()">Otra pregunta</button>
- </div>
- <div class="panel">
-  <h3>Acertijos</h3>
-  <div class="output" id="riddleOutput">Tengo ciudades, pero no casas. Tengo montañas, pero no árboles. ¿Qué soy?</div>
-  <div class="controls">
-   <button class="primary" onclick="riddle()">Nuevo acertijo</button>
-   <button class="secondary" onclick="showAnswer()">Ver respuesta</button>
-  </div>
-  <p class="muted" id="riddleAnswer"></p>
- </div>
+<div class="eyebrow">THINKING LAB</div><h1>🧠 CEREBRO</h1><p class="muted">Preguntas y acertijos.</p>
+<div class="panel"><h3>Pregunta del día</h3><div class="output" id="brainOutput">¿Qué pasaría si los peces descubrieran Internet?</div><button class="primary" onclick="brainQuestion()">Otra pregunta</button></div>
+<div class="panel"><h3>Acertijos</h3><div class="output" id="riddleOutput">Tengo ciudades, pero no casas. Tengo montañas, pero no árboles. ¿Qué soy?</div><div class="controls"><button class="primary" onclick="riddle()">Nuevo acertijo</button><button class="secondary" onclick="showAnswer()">Ver respuesta</button></div><p class="muted" id="riddleAnswer"></p></div>
 </section>
 
 <section class="section" id="roulette">
- <div class="eyebrow">RANDOM DESTINY ENGINE</div>
- <h1>🎲 RULETA DEL CAOS</h1>
- <p class="muted">Veinte posibles resultados. Ninguna explicación razonable.</p>
- <div class="panel">
-  <div style="font-size:70px;text-align:center" id="rouletteIcon">🎡</div>
-  <div class="output" id="rouletteOutput">La ruleta está esperando...</div>
-  <button class="primary" style="width:100%" onclick="spin()">GIRAR RULETA</button>
- </div>
+<div class="eyebrow">RANDOM DESTINY ENGINE</div><h1>🎲 RULETA DEL CAOS</h1><p class="muted">Veinte posibles resultados.</p>
+<div class="panel"><div style="font-size:70px;text-align:center" id="rouletteIcon">🎡</div><div class="output" id="rouletteOutput">La ruleta está esperando...</div><button class="primary" style="width:100%" onclick="spin()">GIRAR RULETA</button></div>
 </section>
 
 <section class="section" id="universe">
- <div class="eyebrow">DIMENSIONAL DATABASE</div>
- <h1>🌌 UNIVERSO</h1>
- <p class="muted">Explora lugares ficticios registrados en el sistema.</p>
- <div class="grid" id="dimensionGrid"></div>
- <div class="panel">
-  <h3>📍 Registro dimensional</h3>
-  <div class="output" id="dimensionOutput">Selecciona una dimensión para investigar.</div>
- </div>
+<div class="eyebrow">DIMENSIONAL DATABASE</div><h1>🌌 UNIVERSO</h1><p class="muted">Explora lugares ficticios.</p>
+<div class="grid" id="dimensionGrid"></div>
+<div class="panel"><h3>📍 Registro dimensional</h3><div class="output" id="dimensionOutput">Selecciona una dimensión.</div></div>
 </section>
 
 <section class="section" id="mystery">
- <div class="eyebrow">RESTRICTED INFORMATION</div>
- <h1>🔐 ARCHIVOS SECRETOS</h1>
- <p class="muted">Algunos documentos no tienen explicación.</p>
- <div class="grid" id="secretGrid"></div>
- <div class="panel secret">
-  <h3>📁 Lector de archivos</h3>
-  <div class="output" id="secretOutput">No hay ningún archivo seleccionado.</div>
- </div>
+<div class="eyebrow">RESTRICTED INFORMATION</div><h1>🔐 ARCHIVOS SECRETOS</h1><p class="muted">Documentos extraños del sistema.</p>
+<div class="grid" id="secretGrid"></div>
+<div class="panel secret"><h3>📁 Lector de archivos</h3><div class="output" id="secretOutput">No hay ningún archivo seleccionado.</div></div>
 </section>
 
 <section class="section" id="news">
- <div class="eyebrow">INTERNAL BROADCAST</div>
- <h1>📡 NOTICIAS ABSURDAS</h1>
- <p class="muted">Titulares ficticios provenientes del universo del show.</p>
- <div class="panel">
-  <div class="output" id="newsOutput">Última hora: un calcetín ha anunciado su candidatura a presidente de la lavadora.</div>
-  <button class="primary" onclick="news()">Actualizar noticias</button>
- </div>
- <div class="tag">FICTIONAL BROADCAST</div>
- <div class="tag">NO REAL WORLD NEWS</div>
+<div class="eyebrow">INTERNAL BROADCAST</div><h1>📡 NOTICIAS ABSURDAS</h1><p class="muted">Titulares ficticios.</p>
+<div class="panel"><div class="output" id="newsOutput">Última hora: un calcetín ha anunciado su candidatura a presidente de la lavadora.</div><button class="primary" onclick="news()">Actualizar noticias</button></div>
+<div class="tag">FICTIONAL BROADCAST</div><div class="tag">NO REAL WORLD NEWS</div>
 </section>
 
 <section class="section" id="memory">
- <div class="eyebrow">ACHIEVEMENT CENTER</div>
- <h1>🏆 LOGROS</h1>
- <p class="muted">Cada actividad contribuye a tu progreso.</p>
- <div class="stat-grid">
-  <div class="stat"><strong id="points">0</strong><span>PUNTOS TOTALES</span></div>
-  <div class="stat"><strong id="activities">0</strong><span>ACTIVIDADES</span></div>
-  <div class="stat"><strong id="level">1</strong><span>NIVEL ACTUAL</span></div>
- </div>
- <div class="panel">
-  <h3>Progreso del siguiente nivel</h3>
-  <div class="meter"><div id="levelBar"></div></div>
-  <p class="muted" id="levelText">0 / 100 puntos</p>
- </div>
- <div class="panel">
-  <h3>Medallas desbloqueadas</h3>
-  <div id="badges"></div>
- </div>
+<div class="eyebrow">ACHIEVEMENT CENTER</div><h1>🏆 LOGROS</h1><p class="muted">Cada actividad contribuye a tu progreso.</p>
+<div class="stat-grid"><div class="stat"><strong id="points">0</strong><span>PUNTOS TOTALES</span></div><div class="stat"><strong id="activities">0</strong><span>ACTIVIDADES</span></div><div class="stat"><strong id="level">1</strong><span>NIVEL ACTUAL</span></div></div>
+<div class="panel"><h3>Progreso del siguiente nivel</h3><div class="meter"><div id="levelBar"></div></div><p class="muted" id="levelText">0 / 100 puntos</p></div>
+<div class="panel"><h3>Medallas desbloqueadas</h3><div id="badges"></div></div>
 </section>
 
 <section class="section" id="profile">
- <div class="eyebrow">PLAYER INFORMATION</div>
- <h1>👤 PERFIL</h1>
- <div class="panel">
-  <h3>Tu identidad en el show</h3>
-  <label class="muted">Nombre del jugador</label>
-  <input id="playerName" maxlength="25" placeholder="Escribe tu nombre">
-  <button class="primary" style="margin-top:12px" onclick="saveName()">Guardar nombre</button>
-  <div class="output" id="profileOutput">Jugador desconocido.</div>
- </div>
- <div class="panel">
-  <h3>Información de la cuenta</h3>
-  <p class="muted">Tus puntos y actividades se guardan localmente en este navegador.</p>
-  <button class="secondary" onclick="resetProgress()">Reiniciar progreso</button>
- </div>
+<div class="eyebrow">PLAYER INFORMATION</div><h1>👤 PERFIL</h1>
+<div class="panel"><h3>Tu identidad en el show</h3><label class="muted">Nombre del jugador</label><input id="playerName" maxlength="25" placeholder="Escribe tu nombre"><button class="primary" style="margin-top:12px" onclick="saveName()">Guardar nombre</button><div class="output" id="profileOutput">Jugador desconocido.</div></div>
+<div class="panel"><h3>Información de la cuenta</h3><p class="muted">Tus puntos y actividades se guardan localmente en este navegador.</p><button class="secondary" onclick="resetProgress()">Reiniciar progreso</button></div>
 </section>
 
 <section class="section" id="terminal">
- <div class="eyebrow">SYSTEM ACCESS</div>
- <h1>⌨️ TERMINAL</h1>
- <p class="muted">Introduce comandos ficticios para hablar con el sistema.</p>
- <div class="terminal" id="terminalScreen">
-  ABSURD SHOW 2 TERMINAL [ALPHA 0.0.1]<br>
-  ----------------------------------<br>
-  Conexión establecida.<br>
-  Escribe HELP para ver los comandos disponibles.
- </div>
- <div class="terminal-line">
-  <input id="terminalInput" placeholder="Escribe un comando..." onkeydown="if(event.key==='Enter')runCommand()">
-  <button class="primary" onclick="runCommand()">Enviar</button>
- </div>
- <p class="muted">Comando
+<div class="eyebrow">SYSTEM ACCESS</div><h1>⌨️ TERMINAL</h1><p class="muted">Introduce comandos ficticios.</p>
+<div class="terminal" id="terminalScreen">ABSURD SHOW 2 TERMINAL [ALPHA 0.0.2]
+----------------------------------
+Conexión establecida.
+Escribe HELP para ver los comandos disponibles.</div>
+<div class="terminal-line"><input id="terminalInput" placeholder="Escribe un comando..." onkeydown="if(event.key==='Enter')runCommand()"><button class="primary" onclick="runCommand()">Enviar</button></div>
+</section>
+
+<section class="section" id="about">
+<div class="eyebrow">ABOUT THE PROJECT</div><h1>ℹ️ ACERCA DE</h1>
+<div class="panel"><h3>ABSURD SHOW 2</h3><p>Un universo digital interactivo lleno de juegos, desafíos, secretos, misterios y acontecimientos absurdos.</p><span class="tag">ALPHA 0.0.2</span><span class="tag">DIGITAL EXPERIENCE</span><span class="tag">INTERACTIVE</span></div>
+<div class="panel"><h3>Registro de actualización</h3><p>• Reconstrucción del sistema JavaScript.</p><p>• Botones interactivos.</p><p>• Modo secreto Director.</p><p>• Mejoras en el sistema de progreso.</p><p>• Nuevos textos aleatorios.</p><p>• Guardado automático.</p></div>
+</section>
+
+<div class="footer">ABSURD SHOW 2 · ALPHA 0.0.2<br>El espectáculo nunca termina. ✦</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ===== SISTEMA CENTRAL ===== */
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+
+let state={points:0

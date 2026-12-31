@@ -304,12 +304,744 @@ Escribe HELP para ver los comandos disponibles.</div>
 </div>
 <div class="toast" id="toast"></div>
 
+
 <script>
 "use strict";
 
-/* ===== SISTEMA CENTRAL ===== */
-const $=id=>document.getElementById(id);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+/* =====================================
+   ABSURD SHOW 2
+   ALPHA 0.0.2: UPDATE 1
+   SISTEMA CENTRAL RECONSTRUIDO
+===================================== */
 
-let state={points:0
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rand = (min,max) => Math.floor(Math.random()*(max-min+1))+min;
+
+const STORAGE_KEY = "absurdShow2_update1";
+
+let state = {
+  points: 0,
+  activities: 0,
+  name: "",
+  mode: "absurd",
+  customMemes: [],
+  badges: []
+};
+
+let secretNumber = rand(1,20);
+let currentRiddle = 0;
+let toastTimer;
+
+/* ===== GUARDADO ===== */
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  }catch(e){
+    console.warn("No se pudo guardar:",e);
+  }
+}
+
+function loadState(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(saved && typeof saved === "object"){
+      state = {...state,...saved};
+    }
+  }catch(e){
+    console.warn("Datos guardados inválidos.");
+  }
+}
+
+function reward(amount=5){
+  state.points += amount;
+  state.activities++;
+  saveState();
+  updateStats();
+  checkBadges();
+}
+
+function updateStats(){
+  const level = Math.floor(state.points/100)+1;
+  const progress = state.points%100;
+
+  ["homePoints","points"].forEach(id=>{
+    if($(id)) $(id).textContent=state.points;
+  });
+
+  ["homeGames","activities"].forEach(id=>{
+    if($(id)) $(id).textContent=state.activities;
+  });
+
+  ["homeLevel","level"].forEach(id=>{
+    if($(id)) $(id).textContent=level;
+  });
+
+  if($("levelBar")) $("levelBar").style.width=progress+"%";
+  if($("levelText")){
+    $("levelText").textContent=progress+" / 100 puntos";
+  }
+}
+
+function checkBadges(){
+  const achievements = [
+    {id:"first",name:"Primer paso",icon:"🌟",test:()=>state.activities>=1},
+    {id:"games",name:"Jugador activo",icon:"🎮",test:()=>state.activities>=10},
+    {id:"points",name:"Coleccionista",icon:"💎",test:()=>state.points>=100},
+    {id:"expert",name:"Experto del caos",icon:"🧠",test:()=>state.activities>=25},
+    {id:"legend",name:"Leyenda digital",icon:"👑",test:()=>state.points>=500}
+  ];
+
+  if(!Array.isArray(state.badges)) state.badges=[];
+
+  achievements.forEach(b=>{
+    if(b.test() && !state.badges.includes(b.id)){
+      state.badges.push(b.id);
+      showToast("¡Logro desbloqueado: "+b.name+"!");
+    }
+  });
+
+  saveState();
+
+  if($("badges")){
+    $("badges").innerHTML=achievements.map(b=>
+      `<span class="tag">${state.badges.includes(b.id)?b.icon+" "+b.name:"🔒 Bloqueado"}</span>`
+    ).join("");
+  }
+}
+
+/* ===== NOTIFICACIONES ===== */
+
+function showToast(message){
+  const box=$("toast");
+  if(!box)return;
+
+  box.textContent=message;
+  box.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>box.classList.remove("show"),2500);
+}
+
+/* ===== NAVEGACIÓN ===== */
+
+function go(page,button){
+  const target=$(page);
+
+  if(!target){
+    showToast("Sección no encontrada.");
+    return;
+  }
+
+  document.querySelectorAll(".section").forEach(s=>{
+    s.classList.remove("active");
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(b=>{
+    b.classList.remove("active");
+  });
+
+  target.classList.add("active");
+
+  const navButton=button || document.querySelector(
+    `.nav-btn[data-page="${page}"]`
+  );
+
+  if(navButton) navButton.classList.add("active");
+
+  $("sidebar")?.classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function toggleMenu(){
+  $("sidebar")?.classList.toggle("open");
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
+  const light=document.body.classList.contains("light");
+
+  try{
+    localStorage.setItem("absurdShow2_theme",light?"light":"dark");
+  }catch(e){}
+
+  showToast(light?"Tema claro activado":"Tema oscuro activado");
+}
+
+/* ===== SORPRESAS ===== */
+
+const surprises=[
+  "Un pato acaba de solicitar acceso al sistema.",
+  "La tostadora ha desarrollado opiniones propias.",
+  "Se detectó una galaxia dentro de una lavadora.",
+  "El administrador es sospechosamente un queso.",
+  "Un extraterrestre pregunta por la contraseña del WiFi.",
+  "El universo necesita reiniciarse. Quizás mañana.",
+  "Una silla ha sido ascendida a directora.",
+  "El sistema acaba de estornudar."
+];
+
+function randomSurprise(){
+  $("welcomeMessage").textContent=pick(surprises);
+  reward(2);
+}
+
+/* ===== ARCADE ===== */
+
+function coin(){
+  const result=pick(["CARA 🪙","CRUZ 🪙"]);
+  $("coinOutput").textContent=result;
+  reward(5);
+}
+
+function dice(){
+  const number=rand(1,6);
+  $("diceOutput").textContent=number+" 🎲";
+  reward(5);
+}
+
+function newGuess(){
+  secretNumber=rand(1,20);
+  $("guessInput").value="";
+  $("guessOutput").textContent="Nuevo número secreto generado.";
+}
+
+function guess(){
+  const input=$("guessInput");
+  const number=Number(input.value);
+
+  if(!input.value || !Number.isInteger(number) || number<1 || number>20){
+    $("guessOutput").textContent="Introduce un número entero del 1 al 20.";
+    return;
+  }
+
+  if(number===secretNumber){
+    $("guessOutput").textContent="¡CORRECTO! Encontraste el número. 🎉";
+    reward(15);
+    secretNumber=rand(1,20);
+  }else if(number<secretNumber){
+    $("guessOutput").textContent="El número secreto es MAYOR. ⬆️";
+  }else{
+    $("guessOutput").textContent="El número secreto es MENOR. ⬇️";
+  }
+}
+
+const questions=[
+  "¿Qué animal sería el peor presidente de una galaxia?",
+  "¿Podría una tostadora ganar una carrera espacial?",
+  "¿Qué harías si tu sombra comenzara a hablar?",
+  "¿Cuántos patos hacen falta para administrar un planeta?",
+  "¿Qué pasaría si la Luna tuviera WiFi?",
+  "¿Un robot puede tener miedo a las cucharas?",
+  "¿Qué objeto cotidiano sería un buen detective?",
+  "¿Qué nombre tendría una galaxia gobernada por gatos?"
+];
+
+function quickQuestion(){
+  $("quickOutput").textContent=pick(questions);
+  reward(3);
+}
+
+const futures=[
+  "Hoy podrías encontrar una idea extraordinaria.",
+  "Un objeto cercano tiene una historia absurda.",
+  "Tu futuro contiene una cantidad sospechosa de patos.",
+  "Una aventura digital podría comenzar pronto.",
+  "El universo te recomienda descansar del botón rojo.",
+  "Una tostadora será importante en tu destino.",
+  "Tu próxima misión será inesperadamente extraña."
+];
+
+function future(){
+  $("futureOutput").textContent=pick(futures);
+  reward(3);
+}
+
+const missions=[
+  "Investiga el misterio del calcetín desaparecido.",
+  "Encuentra un objeto que parezca extraterrestre.",
+  "Inventa un nombre para una galaxia.",
+  "Diseña mentalmente una máquina imposible.",
+  "Crea una historia sobre un pato astronauta.",
+  "Imagina una ciudad construida sobre nubes.",
+  "Descubre qué haría una computadora aburrida.",
+  "Inventa una nueva dimensión."
+];
+
+function mission(){
+  $("missionOutput").textContent=pick(missions);
+  reward(5);
+}
+
+/* ===== FÁBRICA DE MEMES ===== */
+
+const memeBanks={
+  absurd:[
+    "Yo intentando entender las matemáticas mientras una papa me observa.",
+    "El pato acaba de comprar el universo.",
+    "Mi cerebro a las 3 AM: ¿Y si los muebles fueran animales?",
+    "La silla tiene más estabilidad emocional que yo.",
+    "Cuando abres la nevera y no aparece ninguna actualización.",
+    "El queso acaba de declarar la independencia.",
+    "Mi último neurón está de vacaciones.",
+    "La tostadora ha solicitado derechos laborales.",
+    "Cuando el WiFi se va y comienza el apocalipsis.",
+    "El ventilador conoce demasiados secretos.",
+    "Un mosquito acaba de convertirse en alcalde.",
+    "La papa tiene un plan y nadie quiere escucharlo.",
+    "El calendario está cansado de contar los días.",
+    "Cuando el profesor dice que será fácil.",
+    "El gato ha descubierto el botón de reinicio.",
+    "La cuchara está planeando algo.",
+    "El refrigerador está lleno de misterios.",
+    "Cuando tu sombra llega tarde.",
+    "El planeta Tierra necesita soporte técnico.",
+    "El pato exige una reunión urgente."
+  ],
+  alien:[
+    "Los extraterrestres llegaron y preguntaron por el menú.",
+    "La galaxia 404 no fue encontrada.",
+    "Un marciano acaba de descubrir los memes.",
+    "El planeta vecino nos ha bloqueado.",
+    "La nave espacial necesita gasolina.",
+    "Los alienígenas quieren aprender español.",
+    "Un ovni acaba de estacionarse ilegalmente.",
+    "La Luna ha enviado una solicitud de amistad.",
+    "El extraterrestre no entiende el concepto de lunes.",
+    "Marte acaba de cerrar sus fronteras.",
+    "Un alienígena está buscando señal.",
+    "La galaxia tiene problemas con su impresora.",
+    "El comandante espacial olvidó el mapa.",
+    "Un planeta acaba de pedir vacaciones.",
+    "Los marcianos descubrieron las croquetas.",
+    "La nave tiene demasiados anuncios.",
+    "El universo está en mantenimiento.",
+    "Un alienígena acaba de perder sus llaves.",
+    "Saturno quiere cambiar de trabajo.",
+    "La estación espacial tiene hambre."
+  ],
+  computer:[
+    "ERROR 404: sentido común no encontrado.",
+    "Mi computadora necesita vacaciones.",
+    "El sistema ha dejado de comprender la realidad.",
+    "Actualización completada: ahora hay más errores.",
+    "El teclado ha presentado una queja.",
+    "Procesando... paciencia no encontrada.",
+    "La computadora acaba de soñar con un pato.",
+    "Archivo demasiado absurdo para abrir.",
+    "El ratón se ha escapado del escritorio.",
+    "La memoria RAM está pensando en su futuro.",
+    "Sistema reiniciado. Problemas conservados.",
+    "Contraseña incorrecta: prueba con una pizza.",
+    "El servidor está tomando café.",
+    "Conexión perdida con el sentido común.",
+    "El programa ha decidido independizarse.",
+    "Advertencia: exceso de tonterías detectado.",
+    "La pantalla está mirando de vuelta.",
+    "El sistema necesita una actualización emocional.",
+    "El procesador ha solicitado una siesta.",
+    "Error crítico: pato dentro del código."
+  ]
+};
+
+function memeMode(mode){
+  if(!memeBanks[mode])return;
+
+  state.mode=mode;
+  saveState();
+
+  const names={
+    absurd:"absurdo",
+    alien:"extraterrestre",
+    computer:"computadora"
+  };
+
+  $("memeModeLabel").textContent="Modo actual: "+names[mode];
+  showToast("Modo "+names[mode]+" activado");
+}
+
+function meme(){
+  let result;
+
+  if(state.name==="Director" && state.customMemes.length){
+    result=pick(state.customMemes);
+  }else{
+    result=pick(memeBanks[state.mode] || memeBanks.absurd);
+  }
+
+  $("memeOutput").textContent=result;
+  reward(3);
+}
+
+async function copyOutput(id){
+  const content=$(id)?.textContent || "";
+
+  if(!content.trim())return;
+
+  try{
+    await navigator.clipboard.writeText(content);
+    showToast("Texto copiado.");
+  }catch(e){
+    const temp=document.createElement("textarea");
+    temp.value=content;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    temp.remove();
+    showToast("Texto copiado.");
+  }
+}
+
+/* ===== MODO SECRETO DIRECTOR ===== */
+
+function updateDirector(){
+  const active=state.name.trim()==="Director";
+  $("directorPanel")?.classList.toggle("hidden",!active);
+
+  if(active){
+    $("directorTexts").value=state.customMemes.join("\n");
+    showToast("DIRECTOR CONTROL PANEL desbloqueado.");
+  }
+}
+
+function saveDirectorTexts(){
+  if(state.name.trim()!=="Director"){
+    showToast("Acceso denegado.");
+    return;
+  }
+
+  const lines=$("directorTexts").value
+    .split("\n")
+    .map(x=>x.trim())
+    .filter(Boolean)
+    .slice(0,20);
+
+  state.customMemes=lines;
+  saveState();
+
+  showToast(lines.length+" textos guardados.");
+}
+
+function clearDirectorTexts(){
+  if(state.name.trim()!=="Director")return;
+
+  state.customMemes=[];
+  $("directorTexts").value="";
+  saveState();
+
+  showToast("Textos personalizados eliminados.");
+}
+
+/* ===== CEREBRO Y ACERTIJOS ===== */
+
+function brainQuestion(){
+  $("brainOutput").textContent=pick(questions);
+  reward(2);
+}
+
+const riddles=[
+  {
+    q:"Tengo ciudades, pero no casas. Tengo montañas, pero no árboles. ¿Qué soy?",
+    a:"Un mapa."
+  },
+  {
+    q:"Cuanto más quitas, más grande se vuelve. ¿Qué es?",
+    a:"Un agujero."
+  },
+  {
+    q:"Tiene agujas, pero no cose. ¿Qué es?",
+    a:"Un reloj."
+  },
+  {
+    q:"Tiene dientes, pero no puede comer. ¿Qué es?",
+    a:"Un peine."
+  },
+  {
+    q:"Siempre sube y nunca baja. ¿Qué es?",
+    a:"La edad."
+  },
+  {
+    q:"Tiene hojas, pero no es un árbol. ¿Qué es?",
+    a:"Un libro."
+  },
+  {
+    q:"Tiene cuello, pero no cabeza. ¿Qué es?",
+    a:"Una botella."
+  },
+  {
+    q:"Cuanto más seca, más mojada queda. ¿Qué es?",
+    a:"Una toalla."
+  }
+];
+
+function riddle(){
+  currentRiddle=rand(0,riddles.length-1);
+  $("riddleOutput").textContent=riddles[currentRiddle].q;
+  $("riddleAnswer").textContent="";
+  reward(2);
+}
+
+function showAnswer(){
+  $("riddleAnswer").textContent="Respuesta: "+riddles[currentRiddle].a;
+}
+
+/* ===== RULETA ===== */
+
+const rouletteItems=[
+  ["🎁","Has encontrado un regalo digital."],
+  ["🐸","Una rana te ha nombrado su asistente."],
+  ["🚀","Has sido enviado a una dimensión nueva."],
+  ["💎","Has encontrado un cristal misterioso."],
+  ["🍕","Pizza interdimensional desbloqueada."],
+  ["👑","El sistema te concede una corona."],
+  ["🦆","Un pato quiere hablar contigo."],
+  ["🌌","Has descubierto una galaxia."],
+  ["⚡","Energía digital obtenida."],
+  ["🎭","Tu destino es actuar en el escenario."],
+  ["🧀","Has conseguido queso legendario."],
+  ["🛸","Una nave te ha enviado un saludo."],
+  ["📦","Una caja misteriosa aparece."],
+  ["🎲","El azar vuelve a comenzar."],
+  ["🌙","La Luna te ha enviado una postal."],
+  ["🤖","Un robot quiere ser tu compañero."],
+  ["🪐","Nuevo planeta descubierto."],
+  ["🎨","Has desbloqueado inspiración artística."],
+  ["🧠","Tu cerebro recibe una actualización."],
+  ["🏆","¡Has ganado el premio del caos!"]
+];
+
+function spin(){
+  const result=pick(rouletteItems);
+
+  $("rouletteIcon").textContent="🎡";
+  $("rouletteOutput").textContent=result[1];
+  $("rouletteIcon").textContent=result[0];
+
+  reward(10);
+}
+
+/* ===== UNIVERSO ===== */
+
+const dimensions=[
+  ["Dimensión 001","🌌","Un espacio donde las estrellas cambian de posición."],
+  ["Dimensión 002","🌊","Un océano infinito suspendido en el cielo."],
+  ["Dimensión 003","🪐","Un planeta cubierto de cristales luminosos."],
+  ["Dimensión 004","🏙️","Una ciudad que nunca deja de cambiar."],
+  ["Dimensión 005","🌳","Un bosque donde los árboles flotan."],
+  ["Dimensión 006","⏳","Un lugar donde el tiempo parece detenerse."],
+  ["Dimensión 007","🔮","Un mundo construido con energía misteriosa."],
+  ["Dimensión 008","🎪","Un circo que ocupa todo el horizonte."]
+];
+
+function renderDimensions(){
+  $("dimensionGrid").innerHTML=dimensions.map((d,i)=>`
+    <div class="card">
+      <div class="card-icon">${d[1]}</div>
+      <h3>${d[0]}</h3>
+      <p>Registro dimensional ${String(i+1).padStart(3,"0")}</p>
+      <button class="action-btn" onclick="openDimension(${i})">Explorar</button>
+    </div>
+  `).join("");
+}
+
+function openDimension(index){
+  const d=dimensions[index];
+  if(!d)return;
+
+  $("dimensionOutput").textContent=
+    d[1]+" "+d[0]+": "+d[2];
+
+  reward(4);
+}
+
+/* ===== ARCHIVOS SECRETOS ===== */
+
+const files=[
+  ["ARCHIVO 001","El primer registro del sistema."],
+  ["ARCHIVO 002","Una señal desconocida fue detectada."],
+  ["ARCHIVO 003","Se encontró una puerta sin ubicación."],
+  ["ARCHIVO 004","El sistema registra una anomalía."],
+  ["ARCHIVO 005","Un objeto apareció sin explicación."],
+  ["ARCHIVO 006","La dimensión parece estar vacía."],
+  ["ARCHIVO 007","Un mensaje fue recibido desde el futuro."],
+  ["ARCHIVO 008","El archivo contiene datos incompletos."],
+  ["ARCHIVO 009","Se detectó actividad en el escenario."],
+  ["ARCHIVO 010","El origen del espectáculo sigue oculto."]
+];
+
+function renderFiles(){
+  $("secretGrid").innerHTML=files.map((f,i)=>`
+    <div class="card">
+      <div class="card-icon">📁</div>
+      <h3>${f[0]}</h3>
+      <p>Documento clasificado.</p>
+      <button class="action-btn" onclick="openFile(${i})">Abrir archivo</button>
+    </div>
+  `).join("");
+}
+
+function openFile(index){
+  const f=files[index];
+  if(!f)return;
+
+  $("secretOutput").textContent=f[0]+": "+f[1];
+  reward(3);
+}
+
+/* ===== NOTICIAS ===== */
+
+const headlines=[
+  "Última hora: un calcetín ha anunciado su candidatura a presidente de la lavadora.",
+  "Una papa asegura que puede comunicarse con Saturno.",
+  "Un pato exige que se construya una piscina en Marte.",
+  "La tostadora anuncia su retirada temporal.",
+  "Un gato ha sido nombrado administrador de una galaxia.",
+  "El WiFi del universo presenta problemas técnicos.",
+  "Una silla ha ganado un concurso de velocidad.",
+  "La Luna solicita cambiar su nombre.",
+  "Un robot descubre que tiene miedo a las cucharas.",
+  "El planeta de los quesos abre sus puertas.",
+  "Una nube ha comenzado a coleccionar sombreros.",
+  "Un ventilador anuncia una gira mundial.",
+  "La galaxia vecina pide prestado un cargador.",
+  "Un extraterrestre abre una panadería.",
+  "El sistema central ha perdido una tostada.",
+  "Un pez descubre la existencia de los acuarios.",
+  "Una computadora se declara en vacaciones.",
+  "Un planeta entero se queda sin batería.",
+  "Los patos digitales organizan una reunión.",
+  "Un agujero negro solicita asistencia técnica."
+];
+
+function news(){
+  $("newsOutput").textContent=pick(headlines);
+  reward(2);
+}
+
+/* ===== PERFIL ===== */
+
+function saveName(){
+  const name=$("playerName").value.trim();
+
+  if(!name){
+    showToast("Escribe un nombre primero.");
+    return;
+  }
+
+  state.name=name.slice(0,25);
+  saveState();
+
+  $("profileOutput").textContent="Bienvenido al show, "+state.name+".";
+
+  updateDirector();
+  showToast("Perfil guardado.");
+}
+
+function resetProgress(){
+  if(!confirm("¿Seguro que quieres reiniciar todos tus puntos, actividades y logros?"))return;
+
+  state.points=0;
+  state.activities=0;
+  state.badges=[];
+  saveState();
+
+  updateStats();
+  checkBadges();
+
+  showToast("Progreso reiniciado.");
+}
+
+/* ===== TERMINAL ===== */
+
+function terminalWrite(message){
+  const screen=$("terminalScreen");
+  screen.textContent+="\n\n> "+message;
+  screen.scrollTop=screen.scrollHeight;
+}
+
+function runCommand(){
+  const input=$("terminalInput");
+  const command=input.value.trim().toUpperCase();
+
+  if(!command)return;
+
+  input.value="";
+
+  const commands={
+    HELP:"Comandos: HELP, INFO, STATUS, POINTS, LEVEL, TIME, CLEAR, SURPRISE, MEME, ABOUT",
+    INFO:"ABSURD SHOW 2 | ALPHA 0.0.2: UPDATE 1",
+    STATUS:"Sistema: ONLINE\nConexión: ESTABLE\nCaos: ELEVADO",
+    POINTS:"Puntos actuales: "+state.points,
+    LEVEL:"Nivel actual: "+(Math.floor(state.points/100)+1),
+    TIME:new Date().toLocaleString("es-PR"),
+    ABOUT:"Un universo digital lleno de juegos, misterios y absurdos."
+  };
+
+  if(command==="CLEAR"){
+    $("terminalScreen").textContent="ABSURD SHOW 2 TERMINAL\nPantalla limpiada.";
+    return;
+  }
+
+  if(command==="SURPRISE"){
+    randomSurprise();
+    terminalWrite("Sorpresa generada.");
+    return;
+  }
+
+  if(command==="MEME"){
+    meme();
+    terminalWrite($("memeOutput").textContent);
+    return;
+  }
+
+  if(commands[command]){
+    terminalWrite(commands[command]);
+  }else{
+    terminalWrite("Comando desconocido. Escribe HELP.");
+  }
+
+  reward(1);
+}
+
+/* ===== INICIALIZACIÓN ===== */
+
+function initialize(){
+  loadState();
+
+  if(!Array.isArray(state.customMemes))state.customMemes=[];
+  if(!Array.isArray(state.badges))state.badges=[];
+
+  if($("playerName")){
+    $("playerName").value=state.name || "";
+  }
+
+  if(state.name){
+    $("profileOutput").textContent="Bienvenido al show, "+state.name+".";
+  }
+
+  const savedTheme=localStorage.getItem("absurdShow2_theme");
+
+  if(savedTheme==="light"){
+    document.body.classList.add("light");
+  }
+
+  renderDimensions();
+  renderFiles();
+  updateStats();
+  checkBadges();
+  updateDirector();
+
+  const modeNames={
+    absurd:"absurdo",
+    alien:"extraterrestre",
+    computer:"computadora"
+  };
+
+  $("memeModeLabel").textContent=
+    "Modo actual: "+(modeNames[state.mode] || "absurdo");
+
+  console.log("ABSURD SHOW 2: UPDATE 1 cargado correctamente.");
+}
+
+document.addEventListener
